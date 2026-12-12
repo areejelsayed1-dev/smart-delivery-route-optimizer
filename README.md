@@ -43,7 +43,7 @@ That is **29% less distance**. Fuel is calculated at 0.08 L/km and 20 EGP per li
 | `delivery_route_menu.cpp` | The C++ program |
 | `index.html` | Interactive web demo of the same algorithm |
 | `Smart_Delivery_Route_Optimizer.pptx` | Project presentation (editable) |
-| `Smart_Delivery_Route_Optimizer.pdf` | Project presentation (PDF) |
+| `Smart_Delivery_Route_Optimizer(pdf).pdf` | Project presentation (PDF) |
 
 ## Future roadmap
 
