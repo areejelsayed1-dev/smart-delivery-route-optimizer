@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Delivery Route Optimizer</title>
+<meta name="claude:search" content="A small interactive web demo of a C++ university project. Pick delivery orders, then it swaps stops to find the shortest delivery route and shows the kilometers and fuel cost saved. Teal, beige and peach roadmap look with a grid background, like a business roadmap presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14201d;--bg:#f3f6fb;--grid:#fff;--teal:#6b8f85;--sand:#d8d0c4;--peach:#f58f6c;--card:#fff;--onpeach:#14201d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--ink:#eef2ef;--bg:#16211e;--grid:#1e2c28;--sand:#2a3a35;--card:#1d2b27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(90deg,var(--grid) 2px,transparent 2px),linear-gradient(var(--grid) 2px,transparent 2px);background-size:56px 56px;font-family:'Poppins',sans-serif;line-height:1.6}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 64px}
+h1,h2{font-family:'Bowlby One',sans-serif;font-weight:400;line-height:1.1;margin:0 0 16px}
+h1{font-size:clamp(36px,7vw,68px)}h2{font-size:clamp(26px,4.5vw,38px)}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-weight:700;margin-bottom:40px}nav a{color:var(--ink);text-decoration:none}nav button{padding:2px 14px;font-size:14px;margin-left:auto}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;margin-bottom:56px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}}
+.sub{font-weight:700;font-size:20px}
+section{margin-bottom:56px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:24px;padding:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.steps .card{background:var(--sand)}
+.n{width:48px;height:48px;border-radius:50%;background:var(--peach);color:var(--onpeach);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',sans-serif;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:8px 18px}
+button{cursor:pointer;font-weight:700}
+button.on,button.go{background:var(--peach);color:var(--onpeach)}
+input{width:84px;border-radius:12px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--sand);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:15px}
+.chip button{padding:0 6px;border:0;background:none}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.stop{background:var(--teal);color:#fff;border-radius:12px;padding:2px 12px;font-size:15px;font-weight:600}
+.stop.shop{background:var(--ink);color:var(--bg)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+.big{font-family:'Bowlby One',sans-serif;font-size:28px}
+pre{background:#14201d;color:#f3f6fb;border-radius:20px;padding:20px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0}
+.muted{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<nav><span>🚚 Smart Delivery</span><a href="#demo">Try it</a><a href="#how">How it works</a><a href="#code">The code</a><button id="th" onclick="toggleTheme()">🌙 Dark mode</button></nav>
+
+<div class="hero">
+<div><p class="sub">Intro to C++ · Project Proposal</p><h1>Smart Delivery Route Optimizer</h1><p>Orders usually leave in the order they arrive, so the driver zigzags across town. This tool swaps the stops around and keeps the shortest trip, saving kilometers and fuel.</p><div class="row"><button class="go" onclick="location.hash='demo'">Try the demo</button></div></div>
+<svg aria-label="Delivery road with three stops" viewBox="0 0 320 300" width="100%"><path d="M0 50 H150 A60 60 0 0 1 150 170 H0" fill="none" stroke="#6b8f85" stroke-width="36"/><path d="M0 50 H150 A60 60 0 0 1 150 170 H0" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 14"/><g fill="#d8d0c4" stroke="#14201d" stroke-width="2"><circle cx="90" cy="50" r="48"/><circle cx="240" cy="110" r="48"/><circle cx="90" cy="230" r="48"/></g><g fill="#f58f6c" stroke="#14201d" stroke-width="2"><circle cx="90" cy="42" r="14"/><circle cx="240" cy="102" r="14"/><circle cx="90" cy="222" r="14"/></g></svg>
+</div>
+
+<section id="demo">
+<h2>Try It</h2>
+<div class="card">
+<div class="row"><b>Data:</b><button id="m1" class="on" onclick="setMode(1)">Sample data</button><button id="m2" onclick="setMode(2)">Enter new data</button></div>
+<div class="row"><select id="pick"></select><button onclick="addOrder()">Add order</button><span class="muted">Max 9 orders. The shop is the Mosque.</span></div>
+<div class="row" id="orders"></div>
+<div class="row"><label>Fuel L/100km <input id="lp" type="number" value="8" min="1"></label><label>Price EGP/L <input id="pr" type="number" value="20" min="1"></label><button class="go" onclick="solve()">Find best route</button></div>
+<div id="out"></div>
+</div>
+</section>
+
+<section id="how">
+<h2>How It Works</h2>
+<div class="steps">
+<div class="card"><div class="n">1</div><b>Arrival order</b><p>Stops start in the order the orders came in, and the trip length is measured.</p></div>
+<div class="card"><div class="n">2</div><b>Swap stops</b><p>Every swap between stops is tried, then swapped back.</p></div>
+<div class="card"><div class="n">3</div><b>Keep the shortest</b><p>Whenever a trip is shorter than the best so far, it is saved.</p></div>
+</div>
+</section>
+
+<section id="code">
+<h2>The Code</h2>
+<p>The C++ version loops through the swaps with a function that calls itself (<b>findBest</b>) and measures each trip with <b>routeLength</b>.</p>
+<pre>void findBest(int pos) {
+    if (pos == numO) {
+        int km = routeLength();
+        if (km &lt; bestKm) {
+            bestKm = km;
+            for (int i = 0; i &lt; numO; i++)
+                bestRoute[i] = route[i]; }
+        return; }
+    for (int i = pos; i &lt; numO; i++) {
+        int temp = route[pos];
+        route[pos] = route[i];
+        route[i] = temp;
+        findBest(pos + 1);
+        temp = route[pos];
+        route[pos] = route[i];
+        route[i] = temp; }
+}</pre>
+</section>
+</main>
+<script>
+var names=["Mosque","Pharmacy","School","Market","Hospital","Bus Station","Bakery","Post Office"];
+var D=[[0,2,4,3,7,6,5,8],[2,0,3,4,6,7,4,7],[4,3,0,5,3,8,6,4],[3,4,5,0,8,3,2,9],[7,6,3,8,0,9,9,2],[6,7,8,3,9,0,4,10],[5,4,6,2,9,4,0,11],[8,7,4,9,2,10,11,0]];
+var sample=[1,3,6,2,7,4,5,2], orders=sample.slice();
+var pick=document.getElementById("pick");
+for(var i=1;i<names.length;i++){var o=document.createElement("option");o.value=i;o.textContent=names[i];pick.appendChild(o);}
+function setMode(m){orders=m==1?sample.slice():[];document.getElementById("m1").className=m==1?"on":"";document.getElementById("m2").className=m==2?"on":"";document.getElementById("out").innerHTML="";draw();}
+function addOrder(){if(orders.length>=9)return;orders.push(+pick.value);draw();}
+function rem(i){orders.splice(i,1);draw();}
+function draw(){var h="";orders.forEach(function(p,i){h+='<span class="chip">#'+(i+1)+" "+names[p]+'<button aria-label="Remove order" onclick="rem('+i+')">×</button></span>';});document.getElementById("orders").innerHTML=h||'<span class="muted">No orders yet. Pick a place and add an order.</span>';}
+function len(r){var t=0,c=0;for(var i=0;i<r.length;i++){t+=D[c][orders[r[i]]];c=orders[r[i]];}return t+D[c][0];}
+function show(r){var h='<div class="route"><span class="stop shop">'+names[0]+"</span>";r.forEach(function(k){h+=" → <span class=\"stop\">"+names[orders[k]]+" #"+(k+1)+"</span>";});return h+' → <span class="stop shop">'+names[0]+"</span></div>";}
+function solve(){
+ var n=orders.length;if(!n){return;}
+ var route=[],best=[];for(var i=0;i<n;i++){route.push(i);best.push(i);}
+ var first=len(route),bestKm=first;
+ function find(pos){
+  if(pos==n){var km=len(route);if(km<bestKm){bestKm=km;best=route.slice();}return;}
+  for(var i=pos;i<n;i++){var t=route[pos];route[pos]=route[i];route[i]=t;find(pos+1);t=route[pos];route[pos]=route[i];route[i]=t;}
+ }
+ find(0);
+ var lp=+document.getElementById("lp").value/100,pr=+document.getElementById("pr").value;
+ var c1=first*lp*pr,c2=bestKm*lp*pr,pc=first?Math.round((first-bestKm)/first*100):0;
+ var arr=[];for(var j=0;j<n;j++)arr.push(j);
+ document.getElementById("out").innerHTML='<b>Arrival order</b>'+show(arr)+'<p class="muted">'+first+' km</p><b>Best route</b>'+show(best)+'<p class="muted">'+bestKm+' km</p>'+
+ '<div class="res"><div class="card"><div class="big">'+first+' → '+bestKm+' km</div>distance</div><div class="card"><div class="big">'+c1.toFixed(1)+' → '+c2.toFixed(1)+' EGP</div>fuel cost</div><div class="card"><div class="big">'+pc+'% less</div>distance saved</div></div>';
+}
+function toggleTheme(){var r=document.documentElement,d=r.getAttribute("data-theme")=="dark";r.setAttribute("data-theme",d?"light":"dark");document.getElementById("th").textContent=d?"🌙 Dark mode":"☀️ Light mode";}
+draw();
+</script>
+</body>
+</html>
