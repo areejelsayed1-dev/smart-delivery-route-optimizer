@@ -4,7 +4,7 @@
 
 A simple C++ tool for an Intro to C++ course project. Orders usually leave in the order they arrive, so the driver zigzags across town. This program tries different stop orders and keeps the shortest trip, saving kilometers and fuel.
 
-**Live demo:** https://USERNAME.github.io/smart-delivery-route-optimizer/
+**Live demo:** https://areejelsayed1-dev.github.io/smart-delivery-route-optimizer/
 
 ## How it works
 
